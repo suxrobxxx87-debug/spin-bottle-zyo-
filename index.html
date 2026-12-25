@@ -1,1 +1,139 @@
 
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spin Bottle Zyo</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;text-align:center;
+ font-family:Arial,sans-serif;color:white;
+ background:linear-gradient(135deg,#21002e,#7b145d,#e04483);
+ min-height:100vh
+}
+h1{font-size:30px;margin:15px 0}
+p{font-size:16px}
+.box{
+ max-width:420px;margin:auto;padding:22px;
+ background:#ffffff18;border:1px solid #ffffff40;
+ border-radius:22px
+}
+input{
+ width:100%;padding:14px;border:0;border-radius:12px;
+ font-size:17px;margin:8px 0
+}
+button{
+ border:0;border-radius:12px;padding:13px 20px;
+ font-size:17px;font-weight:bold;margin:7px;
+ cursor:pointer;background:#ffcae3;color:#580d3c
+}
+#bottle{
+ font-size:100px;margin:25px auto;
+ display:inline-block;transition:transform 3s cubic-bezier(.15,.7,.2,1)
+}
+.spin{transform:rotate(1440deg)}
+#result{font-size:22px;font-weight:bold;margin:15px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="box">
+<h1>🍾 Spin Bottle Zyo</h1>
+<p>Ishtirokchilar ismini kiriting va shishani aylantiring!</p>
+
+<input id="name" placeholder="Ismingizni yozing">
+<button onclick="addPlayer()">➕ Qo‘shish</button>
+
+<div id="players">Hozircha ishtirokchilar yo‘q</div>
+
+<div id="bottle">🍾</div>
+<br>
+<button onclick="spin()">🎯 Shishani aylantirish</button>
+
+<div id="result"></div>
+
+<div id="consent" class="hidden">
+<p id="question"></p>
+<button onclick="answer(true)">❤️ Roziman</button>
+<button onclick="answer(false)">🙅 Yo‘q</button>
+</div>
+</div>
+
+<script>
+const tg = window.Telegram.WebApp;
+if(tg) tg.ready();
+
+let players=[];
+let selected=[];
+
+function addPlayer(){
+ const input=document.getElementById("name");
+ const name=input.value.trim();
+ if(!name)return;
+ if(players.includes(name)){
+  alert("Bu ism allaqachon qo‘shilgan!");
+  return;
+ }
+ players.push(name);
+ input.value="";
+ showPlayers();
+}
+
+function showPlayers(){
+ document.getElementById("players").innerHTML=
+ players.length
+ ? "👥 "+players.join(" • ")
+ : "Hozircha ishtirokchilar yo‘q";
+}
+
+function spin(){
+ if(players.length<2){
+  alert("Kamida 2 nafar ishtirokchi kerak!");
+  return;
+ }
+ selected=[];
+ document.getElementById("result").innerText="";
+ document.getElementById("consent").classList.add("hidden");
+
+ const bottle=document.getElementById("bottle");
+ bottle.classList.remove("spin");
+ void bottle.offsetWidth;
+ bottle.classList.add("spin");
+
+ setTimeout(()=>{
+  let a=Math.floor(Math.random()*players.length);
+  let b;
+  do{b=Math.floor(Math.random()*players.length)}
+  while(b===a);
+  selected=[players[a],players[b]];
+  document.getElementById("result").innerText=
+   "💘 "+selected[0]+" ❤️ "+selected[1];
+  document.getElementById("question").innerText=
+   selected[0]+" va "+selected[1]+", o‘pish topshirig‘iga rozimisiz?";
+  document.getElementById("consent").classList.remove("hidden");
+ },3000);
+}
+
+let answers=[];
+function answer(yes){
+ answers.push(yes);
+ if(answers.length===1){
+  document.getElementById("question").innerText=
+   "Ikkinchi ishtirokchi, siz rozimisiz?";
+  return;
+ }
+ document.getElementById("consent").classList.add("hidden");
+ document.getElementById("result").innerText=
+  answers.every(Boolean)
+  ? "🥰 Ikkalangiz ham rozisiz! Omad!"
+  : "😊 Hech qanday majburlash yo‘q. Keyingi aylanish!";
+ answers=[];
+}
+</script>
+</body>
+</html>
+
+

@@ -1,0 +1,271 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spin Bottle Zyo</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:15px;color:white;
+ font-family:Arial,sans-serif;
+ background:linear-gradient(145deg,#10051f,#270b40,#090817);
+}
+.app{max-width:480px;margin:auto}
+header{text-align:center;padding:18px}
+.logo{font-size:29px;font-weight:900;color:#ff77d8}
+.sub,.small{color:#cbb4dc;font-size:12px}
+.card{
+ background:linear-gradient(145deg,#32134c,#1b1030);
+ border:1px solid #75428b;border-radius:20px;
+ padding:17px;margin:13px 0;
+}
+h2{font-size:18px;margin:0 0 13px}
+button{
+ border:0;border-radius:13px;padding:12px;
+ color:white;font-weight:bold;cursor:pointer;
+ background:linear-gradient(90deg,#a52bdb,#f044a9);
+ margin:4px 0;
+}
+input{
+ width:100%;padding:13px;border-radius:12px;
+ border:1px solid #75428b;background:#160d25;
+ color:white;margin:5px 0;
+}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1;min-width:0}
+.score{font-size:25px;color:#ff83d1;font-weight:bold}
+.big{font-size:55px;text-align:center;margin:15px}
+.result{text-align:center;color:#ff9bdf;font-weight:bold;min-height:25px}
+.player{display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #ffffff20}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.nav button{font-size:11px;padding:12px 2px}
+.section{display:none}
+.section.active{display:block}
+.pink{color:#ff83d1}
+.gold{color:#ffd66b}
+.linkbox{overflow-wrap:anywhere;background:#160d25;padding:12px;border-radius:10px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+ <div class="logo">💜 SPIN BOTTLE ZYO</div>
+ <div class="sub">LOVE • FRIENDSHIP • BATTLE • FUN</div>
+</header>
+
+<div class="card">
+ <h2>💗 Mening hamyonim</h2>
+ <div class="row">
+  <div>❤️ Yuraklar<br><span class="score" id="hearts">100</span></div>
+  <div>💋 Natijalar<br><span class="score" id="kisses">0</span></div>
+ </div>
+ <p class="small">Sinov yuraklari — haqiqiy pul emas.</p>
+</div>
+
+<div class="nav">
+ <button onclick="show('game')">🍾 O‘yin</button>
+ <button onclick="show('battle')">⚔️ Battle</button>
+ <button onclick="show('invite')">🎁 Bonus</button>
+ <button onclick="show('rank')">🏆 Reyting</button>
+</div>
+
+<section id="game" class="section active">
+ <div class="card">
+  <h2>🍾 Shisha aylantirish</h2>
+  <input id="playerName" placeholder="Ismingizni yozing">
+  <button onclick="addPlayer()">➕ O‘yinchi qo‘shish</button>
+  <div id="players"></div>
+  <div class="big" id="bottle">🍾</div>
+  <div class="result" id="gameResult">Kamida 2 o‘yinchi qo‘shing!</div>
+  <button style="width:100%" onclick="spin()">🎯 SHISHANI AYLANTIRISH</button>
+  <p class="small">Topshiriqlar faqat ikki tomon ham rozi bo‘lsa bajariladi.</p>
+ </div>
+</section>
+
+<section id="battle" class="section">
+ <div class="card">
+  <h2>⚔️ ZYO BATTLE</h2>
+  <p class="small">Ikki ishtirokchi bellashadi!</p>
+  <div class="row">
+   <div style="text-align:center">
+    <div style="font-size:35px">👑</div>
+    <b id="nameA">Aziz</b>
+    <div class="score" id="scoreA">0</div>
+    <button onclick="vote('A')">❤️ Ovoz</button>
+   </div>
+   <div style="text-align:center">
+    <div style="font-size:25px">VS</div>
+   </div>
+   <div style="text-align:center">
+    <div style="font-size:35px">🔥</div>
+    <b id="nameB">Malika</b>
+    <div class="score" id="scoreB">0</div>
+    <button onclick="vote('B')">❤️ Ovoz</button>
+   </div>
+  </div>
+  <div class="result" id="battleResult">Bellashuvni boshlang!</div>
+  <button style="width:100%" onclick="newBattle()">🔄 Yangi bellashuv</button>
+  <button style="width:100%" onclick="finishBattle()">🏆 Natijani aniqlash</button>
+ </div>
+</section>
+
+<section id="invite" class="section">
+ <div class="card">
+  <h2>🎁 DO‘STINGNI TAKLIF QIL!</h2>
+  <div class="big">💌</div>
+  <div class="result"><span class="score">+100 ❤️</span><br>Har bir yangi tasdiqlangan do‘st uchun</div>
+  <p>👤 Sening taklif koding:</p>
+  <div class="linkbox" id="refCode">Yuklanmoqda...</div>
+  <p>🔗 Sening taklif havolang:</p>
+  <div class="linkbox" id="refLink">Yuklanmoqda...</div>
+  <button style="width:100%" onclick="copyInvite()">📋 HAVOLANI NUSXALASH</button>
+  <div class="result" id="copyResult"></div>
+  <hr style="border-color:#75428b">
+  <div class="row">
+   <div>👥 Takliflar<br><span class="score" id="inviteCount">0</span></div>
+   <div>❤️ Bonuslar<br><span class="score" id="inviteBonus">0</span></div>
+  </div>
+  <p class="small">Bonus faqat server yangi Telegram foydalanuvchisini tasdiqlagach beriladi. Hozir bu bo‘lim namuna holatida.</p>
+ </div>
+
+ <div class="card">
+  <h2>👑 BONUS MUKOFOTLARI</h2>
+  <div class="player"><span>5 ta do‘st</span><b class="gold">500 ❤️ + SUPER STAR</b></div>
+  <div class="player"><span>10 ta do‘st</span><b class="gold">1000 ❤️ + 🎁</b></div>
+ </div>
+</section>
+
+<section id="rank" class="section">
+ <div class="card">
+  <h2>🏆 ZYO TOP REYTING</h2>
+  <div class="player">👑 Aziz <span>120 ❤️</span></div>
+  <div class="player">🥈 Malika <span>95 ❤️</span></div>
+  <div class="player">🥉 Sardor <span>70 ❤️</span></div>
+  <p class="small">Namunaviy reyting. Haqiqiy umumiy reyting server orqali ishlaydi.</p>
+ </div>
+</section>
+
+<div class="card" style="text-align:center">
+ <h2>💜 ZYO — O‘YINNI BOSHLANG!</h2>
+ <div class="small">Do‘stlik, kulgi va raqobat bir joyda.</div>
+</div>
+</div>
+
+<script>
+const tg=window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
+
+let players=[];
+let hearts=100;
+let kisses=0;
+let scoreA=0,scoreB=0;
+let voted=false,winnerPaid=false;
+
+function show(id){
+ document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+}
+
+function updateHearts(){
+ document.getElementById('hearts').textContent=hearts;
+ document.getElementById('kisses').textContent=kisses;
+}
+
+function addPlayer(){
+ let input=document.getElementById('playerName');
+ let name=input.value.trim();
+ if(!name)return alert('Ismni yozing!');
+ if(players.includes(name))return alert('Bu o‘yinchi bor!');
+ players.push(name);
+ input.value='';
+ document.getElementById('players').innerHTML=
+ players.map((p,i)=>`<div class="player">${i+1}. ${escapeText(p)}</div>`).join('');
+}
+
+function escapeText(s){
+ return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function spin(){
+ if(players.length<2)return alert('Kamida 2 o‘yinchi kerak!');
+ const bottle=document.getElementById('bottle');
+ document.getElementById('gameResult').textContent='Shisha aylanmoqda...';
+ bottle.style.transform='rotate(720deg)';
+ setTimeout(()=>{
+  bottle.style.transform='rotate(0deg)';
+  let a=players[Math.floor(Math.random()*players.length)];
+  let b=a;
+  while(b===a)b=players[Math.floor(Math.random()*players.length)];
+  document.getElementById('gameResult').textContent=a+' va '+b+' tanlandi! 💜';
+ },1000);
+}
+
+function newBattle(){
+ scoreA=0;scoreB=0;voted=false;winnerPaid=false;
+ document.getElementById('scoreA').textContent=0;
+ document.getElementById('scoreB').textContent=0;
+ document.getElementById('battleResult').textContent='Yangi jang boshlandi!';
+ document.getElementById('nameA').textContent=players[0]||'Aziz';
+ document.getElementById('nameB').textContent=players[1]||'Malika';
+}
+
+function vote(side){
+ if(voted)return alert('Bu sinovda bir marta ovoz berish mumkin!');
+ if(hearts<1)return alert('Yuraklaringiz yetarli emas!');
+ hearts--;
+ if(side==='A')scoreA++;
+ else scoreB++;
+ voted=true;
+ document.getElementById('scoreA').textContent=scoreA;
+ document.getElementById('scoreB').textContent=scoreB;
+ updateHearts();
+ document.getElementById('battleResult').textContent='Ovozingiz qabul qilindi! ❤️';
+}
+
+function finishBattle(){
+ if(winnerPaid)return alert('Mukofot berilgan!');
+ if(scoreA===scoreB){
+  document.getElementById('battleResult').textContent='Durang! Yana bellashing!';
+  return;
+ }
+ let winner=scoreA>scoreB?
+ document.getElementById('nameA').textContent:
+ document.getElementById('nameB').textContent;
+ hearts+=20;
+ winnerPaid=true;
+ updateHearts();
+ document.getElementById('battleResult').textContent=
+ '👑 G‘olib: '+winner+'! +20 sinov yuragi!';
+}
+
+/* Taklif kodi va havolasi */
+function setupInvite(){
+ const user=tg?.initDataUnsafe?.user;
+ const code=user?.id ? 'ZYO'+user.id : 'ZYO-DEMO';
+ const base=window.location.href.split('?')[0].split('#')[0];
+ const link=base+'?ref='+encodeURIComponent(code);
+ document.getElementById('refCode').textContent=code;
+ document.getElementById('refLink').textContent=link;
+}
+
+async function copyInvite(){
+ const link=document.getElementById('refLink').textContent;
+ try{
+  await navigator.clipboard.writeText(link);
+  document.getElementById('copyResult').textContent='Havola nusxalandi! 💜';
+ }catch(e){
+  document.getElementById('copyResult').textContent='Havolani bosib ushlab nusxalang.';
+ }
+}
+
+setupInvite();
+updateHearts();
+newBattle();
+</script>
+</body>
+</html>

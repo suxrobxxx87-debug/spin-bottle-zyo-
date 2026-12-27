@@ -267,5 +267,186 @@ setupInvite();
 updateHearts();
 newBattle();
 </script>
+ 
+<!-- ZYO ONLINE ROOM -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<div class="card" id="zyoOnline">
+  <h2>🌐 ZYO ONLINE</h2>
+  <p class="small">Do‘stingiz bilan internet orqali o‘ynang!</p>
+
+  <input id="onlineName" placeholder="Ismingiz">
+
+  <button onclick="createZyoRoom()">🏠 XONA YARATISH</button>
+
+  <input id="onlineCode" placeholder="Xona kodini kiriting">
+  <button onclick="joinZyoRoom()">🔑 XONAGA QO‘SHILISH</button>
+
+  <div class="result" id="onlineStatus">Xonani kutmoqda...</div>
+
+  <h2>🔐 Xona kodi</h2>
+  <div class="score" id="roomCode">------</div>
+  <button onclick="copyZyoCode()">📋 KODNI NUSXALASH</button>
+
+  <p>👑 Egasi: <span id="roomHost">-</span></p>
+  <p>👤 Mehmon: <span id="roomGuest">Kutilmoqda</span></p>
+
+  <button onclick="spinZyoOnline()">🍾 BIRGALIKDA AYLANTIRISH</button>
+
+  <div class="result" id="onlineResult">Natija kutilmoqda...</div>
+</div>
+
+<script>
+const zyoDB = window.supabase.createClient(
+  'https://rqfoauqcraqfunlzxtpe.supabase.co',
+  'sb_publishable_0_YV_YuxkimcEaExbUjFTQ_QBxyZMpL'
+);
+
+let zyoRoom = null;
+let zyoRefresh = null;
+
+let zyoId = localStorage.getItem('zyo_id');
+if (!zyoId) {
+  zyoId = crypto.randomUUID();
+  localStorage.setItem('zyo_id', zyoId);
+}
+
+async function createZyoRoom() {
+  const name = document.getElementById('onlineName').value.trim();
+  if (!name) return alert('Ismingizni yozing!');
+
+  const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+
+  const {data, error} = await zyoDB
+    .from('rooms')
+    .insert({
+      room_code: code,
+      host_id: zyoId,
+      status: 'waiting'
+    })
+    .select()
+    .single();
+
+  if (error) return alert(error.message);
+
+  zyoRoom = data;
+  startZyoRefresh();
+  showZyoRoom();
+  document.getElementById('onlineStatus').textContent =
+    'Xona yaratildi! Do‘stingizni kuting 💜';
+}
+
+async function joinZyoRoom() {
+  const name = document.getElementById('onlineName').value.trim();
+  const code = document.getElementById('onlineCode').value.trim().toUpperCase();
+
+  if (!name || !code) return alert('Ism va xona kodini yozing!');
+
+  const {data, error} = await zyoDB
+    .from('rooms')
+    .select('*')
+    .eq('room_code', code)
+    .maybeSingle();
+
+  if (error) return alert(error.message);
+  if (!data) return alert('Xona topilmadi!');
+  if (data.guest_id && data.guest_id !== zyoId)
+    return alert('Xona band!');
+
+  const {data: updated, error: updateError} = await zyoDB
+    .from('rooms')
+    .update({guest_id: zyoId, status: 'playing'})
+    .eq('id', data.id)
+    .select()
+    .single();
+
+  if (updateError) return alert(updateError.message);
+
+  zyoRoom = updated;
+  startZyoRefresh();
+  showZyoRoom();
+
+  document.getElementById('onlineStatus').textContent =
+    'Siz xonaga qo‘shildingiz! 💜';
+}
+
+function showZyoRoom() {
+  document.getElementById('roomCode').textContent = zyoRoom.room_code;
+  refreshZyoRoom();
+}
+
+function startZyoRefresh() {
+  if (zyoRefresh) clearInterval(zyoRefresh);
+  zyoRefresh = setInterval(refreshZyoRoom, 2500);
+}
+
+async function refreshZyoRoom() {
+  if (!zyoRoom) return;
+
+  const {data, error} = await zyoDB
+    .from('rooms')
+    .select('*')
+    .eq('id', zyoRoom.id)
+    .single();
+
+  if (error) return;
+
+  zyoRoom = data;
+
+  document.getElementById('roomHost').textContent =
+    data.host_id === zyoId ? 'Siz 👑' : 'Boshqa o‘yinchi';
+
+  document.getElementById('roomGuest').textContent =
+    data.guest_id ? 'Ulandi 💜' : 'Kutilmoqda...';
+
+  document.getElementById('onlineResult').textContent =
+    data.last_result || 'Natija kutilmoqda...';
+
+  if (data.guest_id) {
+    document.getElementById('onlineStatus').textContent =
+      'Ikkala o‘yinchi ham tayyor! 🎉';
+  }
+}
+
+async function spinZyoOnline() {
+  if (!zyoRoom) return alert('Avval xona yarating yoki unga kiring!');
+  if (zyoRoom.host_id !== zyoId)
+    return alert('Shishani xona egasi aylantiradi!');
+
+  const {data, error} = await zyoDB
+    .from('rooms')
+    .select('guest_id')
+    .eq('id', zyoRoom.id)
+    .single();
+
+  if (error) return alert(error.message);
+  if (!data.guest_id) return alert('Do‘stingizni kuting!');
+
+  const result = '🍾 SHISHA AYLANDI! 💜 ' +
+    new Date().toLocaleTimeString();
+
+  const {error: updateError} = await zyoDB
+    .from('rooms')
+    .update({last_result: result})
+    .eq('id', zyoRoom.id);
+
+  if (updateError) return alert(updateError.message);
+
+  refreshZyoRoom();
+}
+
+async function copyZyoCode() {
+  if (!zyoRoom) return alert('Avval xona yarating!');
+  try {
+    await navigator.clipboard.writeText(zyoRoom.room_code);
+    alert('Xona kodi nusxalandi! 💜');
+  } catch (e) {
+    alert('Xona kodi: ' + zyoRoom.room_code);
+  }
+}
+</script>
+<!-- ZYO ONLINE ROOM END -->
+
 </body>
 </html>
+

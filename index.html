@@ -208,6 +208,45 @@ if (window.Telegram && window.Telegram.WebApp) {
     tg.ready();
     tg.expand();
 }
+ <script>
+function closePage(){
+    document.getElementById("subpage").classList.add("hidden");
+}
+
+if (window.Telegram && window.Telegram.WebApp) {
+    const tg = window.Telegram.WebApp;
+
+    tg.ready();
+    tg.expand();
+
+    const user = tg.initDataUnsafe?.user;
+
+    if (user) {
+        alert("Salom, " + user.first_name +
+              "! Telegram ID: " + user.id);
+    } else {
+        alert("Telegram profili aniqlanmadi.");
+    }
+}
+function closePage(){
+ document.getElementById("subpage").classList.add("hidden");
+}
+
+<script>
+if (window.Telegram && window.Telegram.WebApp) {
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    const user = tg.initDataUnsafe?.user;
+
+    if (user) {
+        alert("Salom, " + user.first_name +
+              "! Telegram ID: " + user.id);
+    } else {
+        alert("Telegram profili aniqlanmadi.");
+    }
+}
 </script>
 </body>
 </html>

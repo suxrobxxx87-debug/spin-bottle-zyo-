@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="uz">
-<head>
+<head><script src="https://telegram.org/js/telegram-web-app.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Spin Bottle Zyo</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <style>
 *{box-sizing:border-box}
 body{
@@ -201,6 +201,12 @@ function showPage(key){
 }
 function closePage(){
  document.getElementById("subpage").classList.add("hidden");
+}
+<script>
+if (window.Telegram && window.Telegram.WebApp) {
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
 }
 </script>
 </body>

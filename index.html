@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="uz">
 <head>
@@ -9,131 +8,200 @@
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;padding:20px;text-align:center;
- font-family:Arial,sans-serif;color:white;
- background:linear-gradient(135deg,#21002e,#7b145d,#e04483);
- min-height:100vh
+ margin:0;min-height:100vh;color:white;
+ font-family:Arial,sans-serif;
+ background:radial-gradient(circle at top,#48204f,#100d20 65%,#080711);
 }
-h1{font-size:30px;margin:15px 0}
-p{font-size:16px}
-.box{
- max-width:420px;margin:auto;padding:22px;
- background:#ffffff18;border:1px solid #ffffff40;
- border-radius:22px
+button{cursor:pointer;border:0;color:white;font-weight:bold}
+header{
+ padding:18px 14px;text-align:center;
+ background:#ffffff0d;border-bottom:1px solid #ffffff22;
+}
+.logo{font-size:27px;font-weight:900;color:#ff83d4}
+.wallet{display:flex;justify-content:center;gap:12px;margin-top:12px}
+.money{background:#ffffff15;padding:9px 15px;border-radius:20px}
+main{max-width:600px;margin:auto;padding:16px}
+.panel{
+ background:#ffffff0d;border:1px solid #ffffff20;
+ border-radius:18px;padding:16px;margin-bottom:15px;
+ box-shadow:0 8px 25px #0004;
+}
+h2{font-size:19px;margin:0 0 14px}
+button.primary{
+ width:100%;padding:16px;border-radius:14px;
+ background:linear-gradient(100deg,#e83b9b,#8539db);
+ font-size:19px;box-shadow:0 5px 20px #b02caa55;
+}
+button.small{
+ background:#ffffff18;padding:10px 13px;
+ border-radius:10px;margin:4px;
+}
+.hidden{display:none!important}
+.rooms{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.room{
+ background:#ffffff12;border:1px solid #ffffff22;
+ border-radius:12px;padding:13px 5px;text-align:center;
+}
+.room b{display:block;font-size:18px}
+.bottle-area{
+ min-height:230px;display:flex;align-items:center;
+ justify-content:center;flex-direction:column;
+ background:radial-gradient(circle,#552b61,#21152f);
+ border-radius:18px;
+}
+.bottle{
+ font-size:100px;display:inline-block;
+ transition:transform 3s cubic-bezier(.15,.7,.2,1);
+}
+.spin{transform:rotate(1800deg)}
+.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.menu button{
+ padding:14px 5px;border-radius:12px;
+ background:#ffffff16;font-size:13px;
 }
 input{
- width:100%;padding:14px;border:0;border-radius:12px;
- font-size:17px;margin:8px 0
+ width:100%;padding:13px;border-radius:10px;
+ border:1px solid #ffffff33;background:#ffffff12;
+ color:white;margin:8px 0;
 }
-button{
- border:0;border-radius:12px;padding:13px 20px;
- font-size:17px;font-weight:bold;margin:7px;
- cursor:pointer;background:#ffcae3;color:#580d3c
-}
-#bottle{
- font-size:100px;margin:25px auto;
- display:inline-block;transition:transform 3s cubic-bezier(.15,.7,.2,1)
-}
-.spin{transform:rotate(1440deg)}
-#result{font-size:22px;font-weight:bold;margin:15px}
-.hidden{display:none}
+footer{text-align:center;color:#b9a8c7;font-size:12px;padding:15px}
 </style>
 </head>
 <body>
-<div class="box">
-<h1>🍾 Spin Bottle Zyo</h1>
-<p>Ishtirokchilar ismini kiriting va shishani aylantiring!</p>
 
-<input id="name" placeholder="Ismingizni yozing">
-<button onclick="addPlayer()">➕ Qo‘shish</button>
+<header>
+ <div class="logo">🍾 SPIN BOTTLE ZYO</div>
+ <div class="wallet">
+  <div class="money">❤️ <span id="hearts">0</span></div>
+  <div class="money">💎 <span id="diamonds">0</span></div>
+ </div>
+</header>
 
-<div id="players">Hozircha ishtirokchilar yo‘q</div>
+<main>
+ <section id="welcome" class="panel">
+  <h2 style="text-align:center">❤️ Xush kelibsiz!</h2>
+  <p style="text-align:center;color:#d9c5e7">
+   Do‘stlar bilan tanishing, butilkani aylantiring va maroqli vaqt o‘tkazing!
+  </p>
+  <input id="playerName" placeholder="Ismingizni kiriting">
+  <button class="primary" onclick="enterGame()">PLAY GAME</button>
+ </section>
 
-<div id="bottle">🍾</div>
-<br>
-<button onclick="spin()">🎯 Shishani aylantirish</button>
+ <section id="game" class="hidden">
+  <div class="panel">
+   <h2>🏠 Xonalar</h2>
+   <div class="rooms" id="rooms"></div>
+   <p style="font-size:12px;color:#cbbbd6">
+    1–20 bepul xonalar. 21-dan boshlab shaxsiy xonalar.
+   </p>
+  </div>
 
-<div id="result"></div>
+  <div class="panel">
+   <h2 id="roomTitle">1-xona</h2>
+   <div class="bottle-area">
+    <div class="bottle" id="bottle">🍾</div>
+    <p id="spinText">Butilkani aylantiring!</p>
+    <button class="primary" onclick="spinBottle()">🍾 AYLANТIRISH</button>
+   </div>
+  </div>
 
-<div id="consent" class="hidden">
-<p id="question"></p>
-<button onclick="answer(true)">❤️ Roziman</button>
-<button onclick="answer(false)">🙅 Yo‘q</button>
-</div>
-</div>
+  <div class="panel">
+   <h2>🎮 O‘yin bo‘limlari</h2>
+   <div class="menu">
+    <button onclick="showPage('profile')">👤 Profil</button>
+    <button onclick="showPage('kiss')">💋 Upich</button>
+    <button onclick="showPage('music')">🎵 MUSIC</button>
+    <button onclick="showPage('battle')">⚔️ Battle</button>
+    <button onclick="showPage('shop')">🛍 Do‘kon</button>
+    <button onclick="showPage('chat')">💬 Chat</button>
+    <button onclick="showPage('top')">🏆 TOP</button>
+    <button onclick="showPage('gifts')">🎁 Sovg‘alar</button>
+    <button onclick="showPage('settings')">⚙️ Sozlamalar</button>
+   </div>
+  </div>
+
+  <div id="subpage" class="panel hidden">
+   <h2 id="pageTitle"></h2>
+   <div id="pageContent"></div>
+   <button class="small" onclick="closePage()">⬅ Orqaga</button>
+  </div>
+ </section>
+</main>
+
+<footer>SPIN BOTTLE ZYO © 2026</footer>
 
 <script>
-const tg = window.Telegram.WebApp;
-if(tg) tg.ready();
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();}
 
-let players=[];
-let selected=[];
+let playerName="";
+let currentRoom=1;
+let spinning=false;
 
-function addPlayer(){
- const input=document.getElementById("name");
- const name=input.value.trim();
- if(!name)return;
- if(players.includes(name)){
-  alert("Bu ism allaqachon qo‘shilgan!");
-  return;
- }
- players.push(name);
- input.value="";
- showPlayers();
+function enterGame(){
+ const name=document.getElementById("playerName").value.trim();
+ if(!name){alert("Iltimos, ismingizni kiriting!");return;}
+ playerName=name;
+ document.getElementById("welcome").classList.add("hidden");
+ document.getElementById("game").classList.remove("hidden");
+ makeRooms();
 }
 
-function showPlayers(){
- document.getElementById("players").innerHTML=
- players.length
- ? "👥 "+players.join(" • ")
- : "Hozircha ishtirokchilar yo‘q";
+function makeRooms(){
+ const area=document.getElementById("rooms");
+ area.innerHTML="";
+ for(let i=1;i<=20;i++){
+  const btn=document.createElement("button");
+  btn.className="room";
+  btn.innerHTML="<b>"+i+"</b><small>👥 Ommaviy</small>";
+  btn.onclick=()=>joinRoom(i);
+  area.appendChild(btn);
+ }
 }
 
-function spin(){
- if(players.length<2){
-  alert("Kamida 2 nafar ishtirokchi kerak!");
-  return;
- }
- selected=[];
- document.getElementById("result").innerText="";
- document.getElementById("consent").classList.add("hidden");
+function joinRoom(n){
+ currentRoom=n;
+ document.getElementById("roomTitle").textContent=n+"-xona";
+ document.getElementById("spinText").textContent="Siz "+n+"-xonadasiz!";
+}
 
+function spinBottle(){
+ if(spinning)return;
+ spinning=true;
  const bottle=document.getElementById("bottle");
  bottle.classList.remove("spin");
  void bottle.offsetWidth;
  bottle.classList.add("spin");
-
+ document.getElementById("spinText").textContent="Butilka aylanmoqda...";
  setTimeout(()=>{
-  let a=Math.floor(Math.random()*players.length);
-  let b;
-  do{b=Math.floor(Math.random()*players.length)}
-  while(b===a);
-  selected=[players[a],players[b]];
-  document.getElementById("result").innerText=
-   "💘 "+selected[0]+" ❤️ "+selected[1];
-  document.getElementById("question").innerText=
-   selected[0]+" va "+selected[1]+", o‘pish topshirig‘iga rozimisiz?";
-  document.getElementById("consent").classList.remove("hidden");
+  bottle.classList.remove("spin");
+  document.getElementById("spinText").textContent="🍾 Butilka to‘xtadi!";
+  spinning=false;
  },3000);
 }
 
-let answers=[];
-function answer(yes){
- answers.push(yes);
- if(answers.length===1){
-  document.getElementById("question").innerText=
-   "Ikkinchi ishtirokchi, siz rozimisiz?";
-  return;
- }
- document.getElementById("consent").classList.add("hidden");
- document.getElementById("result").innerText=
-  answers.every(Boolean)
-  ? "🥰 Ikkalangiz ham rozisiz! Omad!"
-  : "😊 Hech qanday majburlash yo‘q. Keyingi aylanish!";
- answers=[];
+const pages={
+ profile:["👤 Profil","O‘yinchi: "+(playerName||"")+
+  "<br>❤️ Yuraklar<br>💎 Olmoslar<br>🎁 Sovg‘alar<br>💋 Upichlar"],
+ kiss:["💋 UPICH","O‘yinchilar orasida upich yuborish funksiyasi."],
+ music:["🎵 MUSIC","YouTube video va musiqa bo‘limi. Video uchun 6 daqiqalik cheklov."],
+ battle:["⚔️ BATTLE","5 daqiqalik jang. Kirish narxi: 20 ❤️."],
+ shop:["🛍 DO‘KON","Butilkalar, fonlar, avatar ramkalari va sovg‘alar."],
+ chat:["💬 CHAT","Xona suhbati va shaxsiy xabarlar."],
+ top:["🏆 REYTINGLAR","💋 UPICH TOP-10<br>🎵 MUSIC TOP<br>❤️ UХАЖИВАТЬ TOP-10<br>🔥 Faol o‘yinchilar"],
+ gifts:["🎁 SOVG‘ALAR","Atirgul, ayiqcha, kofe, choy va boshqa sovg‘alar."],
+ settings:["⚙️ SOZLAMALAR","O‘zbek, rus, ingliz va turk tillari."]
+};
+
+function showPage(key){
+ const page=pages[key];
+ document.getElementById("subpage").classList.remove("hidden");
+ document.getElementById("pageTitle").textContent=page[0];
+ document.getElementById("pageContent").innerHTML=page[1];
+}
+function closePage(){
+ document.getElementById("subpage").classList.add("hidden");
 }
 </script>
 </body>
 </html>
-
-

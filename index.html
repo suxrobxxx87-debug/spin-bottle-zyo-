@@ -1,138 +1,144 @@
-
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Spin Bottle Zyo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#160b20">
+<title>Целуй и Знакомься — Spin Bottle Zyo</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;min-height:100vh;padding:14px;color:white;
- font-family:Arial,sans-serif;
- background:radial-gradient(circle,#51264b,#1a1025 70%,#090711);
+ margin:0;background:radial-gradient(circle at top,#482044,#160b20 65%);
+ color:white;font-family:Arial,sans-serif;min-height:100vh;
 }
-header{display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:21px;font-weight:bold;color:#ff91d5}
-.balance{background:#38213d;padding:10px 14px;border-radius:22px}
-h2{text-align:center;color:#ffd0ed;margin:20px 0 4px}
-.subtitle{text-align:center;color:#c9a9c4;font-size:13px}
+header{display:flex;justify-content:space-between;align-items:center;padding:15px}
+.logo{font-size:21px;font-weight:bold;color:#ff83d5}
+.balance{background:#32152f;border:1px solid #a64b91;border-radius:20px;padding:9px}
+h2{text-align:center;color:#ffd3ee;font-size:20px}
+.room{text-align:center;color:#d6a6cf;font-size:13px}
 .table{
- width:min(94vw,410px);height:min(94vw,410px);
- margin:28px auto;position:relative;border-radius:50%;
- background:radial-gradient(circle,#a95783,#743b68 55%,#321d3d 72%);
- border:9px solid #dba4cb;
- box-shadow:0 0 28px #ff75c777,inset 0 0 30px #170c20;
+ width:min(94vw,430px);height:min(94vw,430px);
+ margin:24px auto;position:relative;border-radius:50%;
+ background:radial-gradient(circle,#54284e 0%,#29152e 65%,#130a1a 68%);
+ border:5px solid #bd6ba9;
+ box-shadow:0 0 30px #a33d8c;
 }
-.player{
- position:absolute;width:65px;text-align:center;
- transform:translate(-50%,-50%);z-index:2
+.seat{
+ position:absolute;width:64px;height:64px;border-radius:50%;
+ background:#39203b;border:2px solid #d77cba;
+ display:flex;flex-direction:column;align-items:center;
+ justify-content:center;font-size:11px;text-align:center;
+ transform:translate(-50%,-50%);
 }
-.avatar{
- width:49px;height:49px;margin:auto;border-radius:50%;
- display:flex;align-items:center;justify-content:center;
- font-size:25px;background:linear-gradient(135deg,#ffc5e6,#9b62a8);
- border:3px solid #ffe5f4;box-shadow:0 0 12px #ff8ed5
+.seat .avatar{font-size:25px}
+.seat.selected{border:3px solid #ffe27a;box-shadow:0 0 18px #ffe27a}
+.seat:nth-child(1){top:8%;left:50%}
+.seat:nth-child(2){top:15%;left:79%}
+.seat:nth-child(3){top:36%;left:94%}
+.seat:nth-child(4){top:65%;left:94%}
+.seat:nth-child(5){top:86%;left:79%}
+.seat:nth-child(6){top:93%;left:50%}
+.seat:nth-child(7){top:86%;left:21%}
+.seat:nth-child(8){top:65%;left:6%}
+.seat:nth-child(9){top:36%;left:6%}
+.seat:nth-child(10){top:15%;left:21%}
+.seat:nth-child(11){top:50%;left:50%}
+.seat:nth-child(12){top:50%;left:50%;display:none}
+.bottle{
+ position:absolute;top:50%;left:50%;
+ transform:translate(-50%,-50%) rotate(0deg);
+ font-size:78px;filter:drop-shadow(0 0 12px #ff75d1);
+ transition:transform 3s cubic-bezier(.15,.7,.2,1);
 }
-.player span{
- display:block;margin-top:4px;padding:3px 2px;
- border-radius:10px;background:#211326dd;font-size:11px
+.result{text-align:center;color:#ffe38b;min-height:25px;padding:5px}
+.controls{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:15px;max-width:450px;margin:auto}
+button{
+ border:1px solid #b85c9f;border-radius:14px;padding:14px 8px;
+ background:linear-gradient(135deg,#65265a,#32152f);
+ color:white;font-size:15px;font-weight:bold;
 }
-.center{
- position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
- width:125px;height:125px;border-radius:50%;
- background:#321c38;border:3px solid #f2c0df;
- display:flex;align-items:center;justify-content:center;
- box-shadow:0 0 20px #ff8ed5
-}
-#bottle{font-size:65px;transition:transform 3s cubic-bezier(.12,.75,.15,1)}
-.controls{text-align:center}
-.spin{
- padding:15px 30px;border:0;border-radius:30px;
- background:linear-gradient(90deg,#ff64b9,#a94be8);
- color:white;font-size:17px;font-weight:bold
-}
-.spin:disabled{opacity:.6}
-#message{min-height:35px;text-align:center;margin:15px 0;color:#ffd0ed}
-.menu{max-width:420px;margin:20px auto;display:grid;
- grid-template-columns:repeat(3,1fr);gap:9px}
-.menu button{
- background:#302039;color:white;border:1px solid #87517e;
- border-radius:13px;padding:13px 3px;font-size:12px
-}
+button:active{transform:scale(.97)}
+.primary{grid-column:1/-1;background:linear-gradient(135deg,#ed4ca8,#a32876);font-size:18px}
+.bottom{display:flex;justify-content:space-around;padding:15px 5px;background:#170d20;border-top:1px solid #63315c}
+.bottom button{background:transparent;border:0;font-size:13px;padding:8px}
+.notice{text-align:center;color:#bda3bb;font-size:11px;padding:10px}
 </style>
 </head>
 <body>
 <header>
- <div class="logo">💗 SPIN BOTTLE ZYO</div>
- <div class="balance">❤️ 5000</div>
+ <div class="logo">🍾 Spin Bottle Zyo</div>
+ <div class="balance">❤️ <span id="hearts">5000</span></div>
+ <div class="balance">💎 <span id="diamonds">2000</span></div>
 </header>
 
-<h2>Sevgi va tanishuv</h2>
-<div class="subtitle">Do‘stlaringiz bilan o‘ynang!</div>
+<h2>Целуй и Знакомься 💋</h2>
+<div class="room">Общий стол № 1 · До 12 игроков</div>
 
 <div class="table" id="table">
- <div class="center"><div id="bottle">🍾</div></div>
+ <div class="seat"><span class="avatar">👩</span>Алина</div>
+ <div class="seat"><span class="avatar">👨</span>Максим</div>
+ <div class="seat"><span class="avatar">👩</span>София</div>
+ <div class="seat"><span class="avatar">👨</span>Артём</div>
+ <div class="seat"><span class="avatar">👩</span>Мила</div>
+ <div class="seat"><span class="avatar">👨</span>Дима</div>
+ <div class="seat"><span class="avatar">👩</span>Лиза</div>
+ <div class="seat"><span class="avatar">👨</span>Илья</div>
+ <div class="seat"><span class="avatar">👩</span>Настя</div>
+ <div class="seat"><span class="avatar">👨</span>Роман</div>
+ <div class="bottle" id="bottle">🍾</div>
 </div>
+
+<div class="result" id="result">Нажмите «Крутить бутылку»!</div>
 
 <div class="controls">
- <button class="spin" id="spinButton" onclick="spinBottle()">🍾 BUTILKANI AYLANTIRISH</button>
+ <button class="primary" onclick="spin()">🍾 КРУТИТЬ БУТЫЛКУ</button>
+ <button onclick="action('💋 Поцелуй')">💋 Поцелуй</button>
+ <button onclick="action('❤️ Симпатия')">❤️ Симпатия</button>
+ <button onclick="action('🎁 Подарки')">🎁 Подарки</button>
+ <button onclick="action('😊 Смайлики')">😊 Смайлики</button>
+ <button onclick="action('💬 Чат')">💬 Чат</button>
+ <button onclick="action('🎵 Музыка')">🎵 Музыка</button>
+ <button onclick="action('🛍 Магазин')">🛍 Магазин</button>
+ <button onclick="action('👤 Профиль')">👤 Профиль</button>
 </div>
-<div id="message">Butilkani aylantirish uchun bosing!</div>
 
-<div class="menu">
- <button onclick="show('🎁 Sovg‘alar do‘koni')">🎁 Sovg‘alar</button>
- <button onclick="show('💋 Upichlar')">💋 Upich</button>
- <button onclick="show('🍹 Kokteyllar')">🍹 Kokteyl</button>
- <button onclick="show('🎩 Bosh kiyimlar')">🎩 Bosh kiyim</button>
- <button onclick="show('👤 O‘yinchi profili')">👤 Profil</button>
- <button onclick="show('🏆 Reytinglar')">🏆 Reyting</button>
+<div class="bottom">
+ <button onclick="action('Комнаты')">🏠 Комнаты</button>
+ <button onclick="action('Друзья')">👥 Друзья</button>
+ <button onclick="action('Рейтинг')">🏆 Рейтинг</button>
+ <button onclick="action('Мой профиль')">👤 Профиль</button>
 </div>
+<div class="notice">Spin Bottle Zyo · Играй, знакомься и дари эмоции ❤️</div>
 
 <script>
 const tg=window.Telegram?.WebApp;
 if(tg){tg.ready();tg.expand();}
 
-const names=["Siz","Malika","Jasur","Aziza","Bekzod","Madina",
-"Ali","Shahnoza","Sardor","Nodira","Diyor","Zarina"];
-const positions=[
-[50,8],[76,13],[93,35],[93,66],[76,88],[50,94],
-[24,88],[7,66],[7,35],[24,13],[50,25],[50,75]
-];
-const table=document.getElementById("table");
-
-positions.forEach((pos,i)=>{
- const el=document.createElement("div");
- el.className="player";
- el.style.left=pos[0]+"%";
- el.style.top=pos[1]+"%";
- el.innerHTML='<div class="avatar">'+(i===0?'🙂':'👤')+
- '</div><span>'+names[i]+'</span>';
- table.appendChild(el);
-});
-
 let spinning=false;
-function spinBottle(){
+let hearts=5000;
+let diamonds=2000;
+
+function spin(){
  if(spinning)return;
  spinning=true;
- const btn=document.getElementById("spinButton");
- btn.disabled=true;
- document.getElementById("message").textContent="🍾 Butilka aylanmoqda...";
- const winner=Math.floor(Math.random()*11)+1;
- document.getElementById("bottle").style.transform=
- "rotate("+(1800+winner*30)+"deg)";
+ const bottle=document.getElementById('bottle');
+ const seats=[...document.querySelectorAll('.seat')];
+ seats.forEach(s=>s.classList.remove('selected'));
+ const winner=Math.floor(Math.random()*seats.length);
+ bottle.style.transform=
+ 'translate(-50%,-50%) rotate('+(1440+Math.random()*720)+'deg)';
  setTimeout(()=>{
- document.getElementById("message").textContent=
- "💗 Butilka "+names[winner]+" ni tanladi!";
- spinning=false;btn.disabled=false;
- },3100);
+   seats[winner].classList.add('selected');
+   document.getElementById('result').textContent=
+   '💋 Выбрано место: '+(seats[winner].textContent.trim());
+   spinning=false;
+ },3000);
 }
-function show(message){
- document.getElementById("message").textContent=message+
- " — keyingi bosqichda ishga tushiramiz.";
+function action(name){
+ document.getElementById('result').textContent=
+ name+' — этот раздел будет подключён.';
 }
 </script>
 </body>
 </html>
-
